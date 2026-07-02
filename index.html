@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Zabyrayko</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg: var(--tg-theme-bg-color, #f2f3f5);
+    --card: var(--tg-theme-secondary-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #14181f);
+    --hint: var(--tg-theme-hint-color, #8a929e);
+    --accent: var(--tg-theme-button-color, #2ea44f);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --link: var(--tg-theme-link-color, #2ea44f);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro","Segoe UI",Roboto,sans-serif;}
+  body{padding-bottom:72px;}
+
+  header{position:sticky;top:0;z-index:10;background:var(--bg);
+    padding:14px 16px 8px;}
+  header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px;}
+  header .sub{color:var(--hint);font-size:13px;margin-top:2px;}
+
+  .seg{display:flex;gap:6px;padding:8px 16px 4px;position:sticky;top:56px;
+    background:var(--bg);z-index:9;}
+  .seg button{flex:1;border:0;border-radius:10px;padding:9px;font-size:14px;
+    font-weight:600;background:var(--card);color:var(--hint);}
+  .seg button.active{background:var(--accent);color:var(--accent-text);}
+
+  .feed{padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .thumb{height:140px;display:flex;align-items:center;justify-content:center;
+    font-size:60px;position:relative;}
+  .thumb img.thumbimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .dthumb img{width:100%;height:100%;object-fit:cover;}
+  .badge{position:absolute;top:10px;right:10px;background:#ff5a4d;color:#fff;
+    font-size:12px;font-weight:700;padding:4px 8px;border-radius:20px;}
+  .left{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.55);
+    color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;}
+  .body{padding:12px 14px 14px;}
+  .vendor{font-weight:700;font-size:16px;}
+  .sub{color:var(--hint);font-size:13px;margin-top:2px;}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+  .price{font-size:19px;font-weight:800;}
+  .price s{color:var(--hint);font-weight:500;font-size:14px;margin-left:6px;}
+  .meta{color:var(--hint);font-size:12.5px;text-align:right;line-height:1.35;}
+
+  /* detail */
+  .screen{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;
+    transform:translateX(100%);transition:transform .25s ease;padding-bottom:90px;}
+  .screen.open{transform:translateX(0);}
+  .dthumb{height:220px;display:flex;align-items:center;justify-content:center;font-size:96px;}
+  .back{position:fixed;top:12px;left:12px;z-index:21;background:rgba(0,0,0,.5);
+    color:#fff;border:0;width:36px;height:36px;border-radius:50%;font-size:18px;}
+  .dbody{padding:16px 18px;}
+  .dbody h2{margin:0 0 2px;font-size:22px;}
+  .pill{display:inline-block;background:var(--card);border-radius:20px;padding:6px 12px;
+    font-size:13px;color:var(--hint);margin:4px 6px 0 0;}
+  .info{margin-top:16px;background:var(--card);border-radius:14px;padding:4px 14px;}
+  .info div{display:flex;justify-content:space-between;padding:11px 0;
+    border-bottom:1px solid rgba(128,128,128,.12);font-size:14px;}
+  .info div:last-child{border-bottom:0;}
+  .info span:first-child{color:var(--hint);}
+  .desc{margin-top:14px;color:var(--text);font-size:14px;line-height:1.5;}
+
+  /* fallback button when MainButton unavailable (browser preview) */
+  .fab{position:fixed;left:16px;right:16px;bottom:16px;z-index:22;border:0;
+    background:var(--accent);color:var(--accent-text);font-size:16px;font-weight:700;
+    padding:15px;border-radius:14px;}
+
+  /* confirm */
+  .confirm{padding:40px 24px;text-align:center;}
+  .confirm .big{font-size:54px;}
+  .confirm h2{margin:14px 0 6px;}
+  .code{font-size:40px;font-weight:800;letter-spacing:4px;margin:18px 0;color:var(--accent);}
+  .confirm p{color:var(--hint);font-size:14px;line-height:1.5;}
+
+  /* bottom tab bar */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;
+    background:var(--card);border-top:1px solid rgba(128,128,128,.15);
+    padding:8px 0 calc(8px + env(safe-area-inset-bottom));}
+  .tabs button{flex:1;border:0;background:transparent;color:var(--hint);
+    font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .tabs button .ic{font-size:20px;}
+  .tabs button.active{color:var(--accent);}
+  .empty{padding:60px 30px;text-align:center;color:var(--hint);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Zabyrayko 🥐</h1>
+  <div class="sub">📍 Київ · рятуй їжу поруч</div>
+</header>
+
+<div class="seg">
+  <button id="tabFeed" class="active">🔍 Стрічка</button>
+  <button id="tabMap">🗺 Мапа</button>
+</div>
+
+<div id="feed" class="feed"></div>
+<div id="mapView" class="empty" style="display:none">🗺<br><br>Мапа з пінами закладів<br>(у прототипі — заглушка)</div>
+
+<!-- detail screen -->
+<div id="detail" class="screen">
+  <button class="back" onclick="closeDetail()">‹</button>
+  <div id="dContent"></div>
+  <button id="fab" class="fab" style="display:none">Забронювати</button>
+</div>
+
+<!-- bottom tabs -->
+<div class="tabs">
+  <button class="active"><span class="ic">🔍</span>Стрічка</button>
+  <button onclick="showOrders()"><span class="ic">📦</span>Мої</button>
+  <button><span class="ic">❤️</span>Обране</button>
+  <button><span class="ic">👤</span>Профіль</button>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); try{tg.setHeaderColor('bg_color');}catch(e){} }
+function haptic(t){ try{ tg && tg.HapticFeedback.impactOccurred(t||'light'); }catch(e){} }
+
+const OFFERS = [
+  {id:1, img:'img/1.jpg', emoji:'🥐', grad:['#ffd89b','#ff9a56'], vendor:'Пекарня «Тепло»', sub:'Сюрприз-пакет випічки', price:59, orig:180, dist:'0.4 км', win:'сьогодні до 20:00', qty:5, desc:'Асорті свіжої випічки, яку не встигли продати за день: круасани, булочки, щось солоденьке. Точний склад — сюрприз 🎁'},
+  {id:2, img:'img/2.jpg', emoji:'☕', grad:['#c79081','#dfa579'], vendor:"Кав'ярня «Свій Ранок»", sub:'Сюрприз: кава + десерт', price:45, orig:140, dist:'0.6 км', win:'сьогодні 18:00–21:00', qty:3, desc:'Напій дня на твій вибір і десерт від бариста. Ідеально під вечірню прогулянку.'},
+  {id:3, img:'img/3.jpg', emoji:'🍣', grad:['#43cea2','#185a9d'], vendor:'Суші-бар «Нігірі»', sub:'Сет із 3 ролів — асорті дня', price:149, orig:390, dist:'1.1 км', win:'сьогодні до 21:00', qty:4, desc:'Три роли з денного меню, зібрані шефом. Свіжі, готові одразу до столу.'},
+  {id:4, img:'img/4.jpg', emoji:'🥖', grad:['#f7b733','#fc4a1a'], vendor:'Пекарня «Хлібна Хата»', sub:'Сюрприз: круасани й булочки', price:39, orig:120, dist:'1.4 км', win:'сьогодні 19:00–21:00', qty:8, desc:'Повний пакет хлібобулочних виробів дня. Найвигідніша пропозиція поруч.'},
+  {id:5, img:'img/5.jpg', emoji:'🥗', grad:['#a8e063','#56ab2f'], vendor:'Веган-кафе «Зелень»', sub:'Обідній бокс: салат + суп + смузі', price:89, orig:230, dist:'2.0 км', win:'сьогодні до 20:00', qty:2, desc:'Повноцінний рослинний обід: сезонний салат, крем-суп і смузі. 100% веган.'},
+  {id:6, img:'img/6.jpg', emoji:'🛒', grad:['#4facfe','#00f2fe'], vendor:'Продукти «Свіжо»', sub:'Сюрприз-бокс продуктів', price:99, orig:300, dist:'2.6 км', win:'сьогодні 18:00–21:00', qty:6, desc:'Набір продуктів із коротким терміном: овочі, молочка, щось до столу. Наповнення змінюється щодня.'},
+];
+const orders = [];
+
+function disc(o){ return Math.round((1 - o.price/o.orig)*100); }
+
+function renderFeed(){
+  document.getElementById('feed').innerHTML = OFFERS.map(o=>`
+    <div class="card" onclick="openDetail(${o.id})">
+      <div class="thumb" style="background:linear-gradient(135deg,${o.grad[0]},${o.grad[1]})">
+        <img class="thumbimg" src="${o.img}" alt="" loading="lazy">
+        <div class="badge">−${disc(o)}%</div>
+        <div class="left">📦 ${o.qty} шт</div>
+      </div>
+      <div class="body">
+        <div class="vendor">${o.vendor}</div>
+        <div class="sub">${o.sub}</div>
+        <div class="row">
+          <div class="price">${o.price} ₴ <s>${o.orig} ₴</s></div>
+          <div class="meta">📍 ${o.dist}<br>🕖 ${o.win.replace('сьогодні ','')}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+let current = null;
+function openDetail(id){
+  haptic('light');
+  current = OFFERS.find(o=>o.id===id);
+  const o = current;
+  document.getElementById('dContent').innerHTML = `
+    <div class="dthumb" style="background:linear-gradient(135deg,${o.grad[0]},${o.grad[1]})"><img src="${o.img}" alt=""></div>
+    <div class="dbody">
+      <h2>${o.vendor}</h2>
+      <div class="sub">${o.sub}</div>
+      <span class="pill">−${disc(o)}% 🔥</span>
+      <span class="pill">📍 ${o.dist}</span>
+      <span class="pill">📦 ${o.qty} шт</span>
+      <div class="info">
+        <div><span>Ціна</span><span><b>${o.price} ₴</b> &nbsp;<s style="color:var(--hint)">${o.orig} ₴</s></span></div>
+        <div><span>Забрати</span><span>${o.win}</span></div>
+        <div><span>Оплата</span><span>Готівкою на місці</span></div>
+      </div>
+      <div class="desc">${o.desc}</div>
+    </div>`;
+  document.getElementById('detail').classList.add('open');
+  if (tg && tg.MainButton){
+    tg.MainButton.setText(`Забронювати · ${o.price} ₴`);
+    tg.MainButton.show();
+    tg.MainButton.onClick(reserve);
+  } else {
+    const f = document.getElementById('fab');
+    f.style.display='block'; f.textContent=`Забронювати · ${o.price} ₴`;
+    f.onclick = reserve;
+  }
+}
+function closeDetail(){
+  document.getElementById('detail').classList.remove('open');
+  if (tg && tg.MainButton){ tg.MainButton.hide(); tg.MainButton.offClick(reserve); }
+  document.getElementById('fab').style.display='none';
+  current=null;
+}
+function reserve(){
+  haptic('medium');
+  const o = current;
+  const code = String(Math.floor(1000+Math.random()*9000));
+  orders.push({...o, code});
+  document.getElementById('dContent').innerHTML = `
+    <div class="confirm">
+      <div class="big">✅</div>
+      <h2>Заброньовано!</h2>
+      <div>${o.vendor}</div>
+      <div class="code">${code}</div>
+      <p>Покажи цей код на касі у вікні<br><b>${o.win}</b>.<br>
+      До сплати на місці: <b>${o.price} ₴</b> готівкою.</p>
+    </div>`;
+  if (tg && tg.MainButton){
+    tg.MainButton.setText('Готово'); tg.MainButton.offClick(reserve); tg.MainButton.onClick(closeDetail);
+  } else {
+    const f=document.getElementById('fab'); f.textContent='Готово'; f.onclick=closeDetail;
+  }
+}
+
+function showOrders(){
+  haptic('light');
+  current=null;
+  document.getElementById('dContent').innerHTML = orders.length ? `
+    <div class="dbody"><h2 style="margin-top:20px">📦 Мої замовлення</h2>
+    ${orders.map(o=>`<div class="card" style="margin-top:12px"><div class="body">
+      <div class="vendor">${o.vendor}</div><div class="sub">${o.sub}</div>
+      <div class="row"><div class="price">Код: ${o.code}</div>
+      <div class="meta">🕖 ${o.win.replace('сьогодні ','')}</div></div></div></div>`).join('')}
+    </div>` : `<div class="empty" style="margin-top:60px">📦<br><br>Поки немає броней.<br>Обери щось смачне у стрічці!</div>`;
+  document.getElementById('detail').classList.add('open');
+  if (tg && tg.MainButton) tg.MainButton.hide();
+  document.getElementById('fab').style.display='none';
+}
+
+// segmented control
+document.getElementById('tabFeed').onclick = ()=>{ setSeg(true); };
+document.getElementById('tabMap').onclick  = ()=>{ setSeg(false); };
+function setSeg(feed){
+  haptic('light');
+  document.getElementById('tabFeed').classList.toggle('active',feed);
+  document.getElementById('tabMap').classList.toggle('active',!feed);
+  document.getElementById('feed').style.display = feed?'flex':'none';
+  document.getElementById('mapView').style.display = feed?'none':'block';
+}
+
+renderFeed();
+</script>
+</body>
+</html>
